@@ -1,0 +1,10 @@
+{
+  "name": "Outreach Pulse",
+  "brief": "Outreach Pulse is a tool for a small team that runs sequenced email and LinkedIn outreach. It shows which campaigns and messages lead to replies and meetings, and which leads are worth chasing. The main screens are a campaign funnel, a list of leads with their messages, and a follow-up list.",
+  "pages": [
+    { "name": "Home", "path": "/" },
+    { "name": "Funnel", "path": "/#/funnel" },
+    { "name": "Leads", "path": "/#/leads" },
+    { "name": "Follow-ups", "path": "/#/follow-ups" }
+  ]
+}

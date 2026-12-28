@@ -1,0 +1,30 @@
+# Outreach Pulse: project notes
+
+## What the app is for
+A tool for a small team that runs sequenced email and LinkedIn outreach. It shows which campaigns and messages
+lead to replies and meetings, and which leads are worth chasing.
+
+## Main screens
+- **Home** (`/`): intro and links to the three screens.
+- **Funnel** (`#/funnel`): start a campaign; per campaign, messages sent, replies, meetings and reply rate.
+- **Leads** (`#/leads`): add a lead; log a message sent to a lead as part of a campaign; each lead's messages with
+  a result you can set (no reply yet, replied, meeting booked).
+- **Follow-ups** (`#/follow-ups`): open leads with no reply or meeting whose last message went out 3 or more days
+  ago. Buttons: log a follow-up, close the lead.
+
+## API endpoints (backend, prefix /api/outreach)
+- GET `campaigns/funnel`, POST `campaigns`
+- GET `leads`, POST `leads`, PUT `leads/{id}/status`
+- POST `touches`, PUT `touches/{id}`
+- GET `follow-ups`
+
+## Data
+Tables `outreach_campaigns`, `outreach_leads`, `outreach_touches` are created on the first request. Sample
+campaigns, leads and messages are added once when the campaign table is empty.
+
+## Decisions
+- Follow-up rule: open lead, no reply or meeting on any message, last message 3 or more days ago.
+- Touch results are one of: sent, replied, meeting.
+
+## Later
+Skill steps (CTEs, ROW_NUMBER, LAG, window frames) come one at a time, each designed with the Mentor first.
