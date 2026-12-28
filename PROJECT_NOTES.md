@@ -24,7 +24,10 @@ campaigns, leads and messages are added once when the campaign table is empty.
 
 ## Decisions
 - Follow-up rule: open lead, no reply or meeting on any message, last message 3 or more days ago.
-- Touch results are one of: sent, replied, meeting.
+- Touch results are one of: sent, replied, meeting, bounced.
+- Funnel stages per campaign (counted per lead): sequenced (any message), delivered (not bounced), replied, meeting.
+  The query is written as named steps (CTEs) in the backend and shown on the Funnel screen under "Show query".
+- Reply rate: provisionally replies divided by sequenced leads. Still to be decided by the user (or delivered leads).
 
 ## Later
 Skill steps (CTEs, ROW_NUMBER, LAG, window frames) come one at a time, each designed with the Mentor first.

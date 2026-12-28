@@ -3,7 +3,7 @@ import { api } from '../api.js'
 import { useLoad } from '../useLoad.js'
 import { channelName, formatDate } from '../format.js'
 
-const outcomeLabels = { sent: 'No reply yet', replied: 'Replied', meeting: 'Meeting booked' }
+const outcomeLabels = { sent: 'No reply yet', replied: 'Replied', meeting: 'Meeting booked', bounced: 'Bounced' }
 
 export default function Leads() {
   const leads = useLoad('/leads')

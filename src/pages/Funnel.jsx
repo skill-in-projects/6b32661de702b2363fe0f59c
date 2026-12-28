@@ -5,48 +5,87 @@ import { channelName } from '../format.js'
 
 export default function Funnel() {
   const { status, data: campaigns, error, reload } = useLoad('/campaigns/funnel')
+  const [showQuery, setShowQuery] = useState(false)
 
   return (
     <section>
       <h1>Campaign funnel</h1>
-      <p className="muted">How far each campaign got: messages sent, replies, and meetings.</p>
+      <p className="muted">How many leads each campaign reached at each stage.</p>
 
       <NewCampaignForm onSaved={reload} />
 
-      {status === 'loading' && <p className="status">Loading campaigns…</p>}
-      {status === 'error' && <p className="status error">Could not load campaigns. {error}</p>}
-      {status === 'ready' && campaigns.length === 0 && <p className="status">No campaigns yet. Start one above.</p>}
+      <div className="card">
+        <div className="card-head">
+          <h2>Stages by campaign</h2>
+          <button className="btn btn-ghost" type="button" onClick={() => setShowQuery((open) => !open)}>
+            {showQuery ? 'Hide query' : 'Show query'}
+          </button>
+        </div>
 
-      {status === 'ready' &&
-        campaigns.map((campaign) => (
-          <article className="card" key={campaign.id}>
-            <div className="card-head">
-              <h2>{campaign.name}</h2>
-              <span className="tag">{channelName(campaign.channel)}</span>
-            </div>
-            <FunnelBar label="Sent" value={campaign.sent} max={campaign.sent} />
-            <FunnelBar label="Replied" value={campaign.replied} max={campaign.sent} />
-            <FunnelBar label="Meetings" value={campaign.meetings} max={campaign.sent} />
-            <p className="muted">
-              {campaign.sent === 0
-                ? 'No messages sent yet.'
-                : `Reply rate ${Math.round((campaign.replied / campaign.sent) * 100)}%`}
-            </p>
-          </article>
-        ))}
+        {status === 'loading' && <p className="status">Loading campaigns…</p>}
+        {status === 'error' && <p className="status error">Could not load campaigns. {error}</p>}
+        {status === 'ready' && campaigns.length === 0 && <p className="status">No campaigns yet. Start one above.</p>}
+
+        {status === 'ready' && campaigns.length > 0 && (
+          <div className="table-wrap">
+            <table className="funnel-table">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Sequenced</th>
+                  <th>Delivered</th>
+                  <th>Replied</th>
+                  <th>Meeting</th>
+                  <th>Reply rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {campaigns.map((campaign) => (
+                  <tr key={campaign.id}>
+                    <td>
+                      <strong>{campaign.name}</strong>
+                      <div className="muted">{channelName(campaign.channel)}</div>
+                    </td>
+                    <td>{campaign.sequenced}</td>
+                    <td>{campaign.delivered}</td>
+                    <td>{campaign.replied}</td>
+                    <td>{campaign.meeting}</td>
+                    <td>{replyRate(campaign)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {showQuery && <QueryPanel />}
     </section>
   )
 }
 
-function FunnelBar({ label, value, max }) {
-  const width = max > 0 ? (value / max) * 100 : 0
+// Provisional: replies divided by every lead put into the sequence. The denominator is still to be decided.
+function replyRate(campaign) {
+  if (campaign.sequenced === 0) return 'No leads yet'
+  return `${Math.round((campaign.replied / campaign.sequenced) * 100)}%`
+}
+
+function QueryPanel() {
+  const { status, data: steps, error } = useLoad('/campaigns/funnel/steps')
+
   return (
-    <div className="bar-row">
-      <span>{label}</span>
-      <div className="bar">
-        <div style={{ width: `${width}%` }} />
-      </div>
-      <strong>{value}</strong>
+    <div className="card">
+      <h2>How these numbers are counted</h2>
+      <p className="muted">Each step below is one named part of the query. The last one puts the counts in the table.</p>
+      {status === 'loading' && <p className="status">Loading query…</p>}
+      {status === 'error' && <p className="status error">Could not load the query. {error}</p>}
+      {status === 'ready' &&
+        steps.map((step) => (
+          <div key={step.name} className="query-step">
+            <h3>{step.name}</h3>
+            <pre>{step.sql}</pre>
+          </div>
+        ))}
     </div>
   )
 }
