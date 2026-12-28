@@ -327,3 +327,28 @@ h2 {
 .silence-box p {
   color: #4b5563;
 }
+
+.trend-chart {
+  width: 100%;
+  height: auto;
+}
+
+.trend-chart text {
+  fill: #6b7280;
+  font-size: 12px;
+}
+
+.trend-chart .grid-line {
+  stroke: #e5e7eb;
+}
+
+.trend-line {
+  fill: none;
+  stroke: #0f766e;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.trend-dot {
+  fill: #0f766e;
+}

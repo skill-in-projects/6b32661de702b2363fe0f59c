@@ -61,8 +61,117 @@ export default function Funnel() {
 
       {showQuery && <QueryPanel />}
 
+      <TrendCard />
+
       <RepliesTable />
     </section>
+  )
+}
+
+function TrendCard() {
+  const { status, data, error } = useLoad('/campaigns/funnel/trend')
+
+  return (
+    <div className="card">
+      <h2>Reply rate, last 14 days</h2>
+      {status === 'loading' && <p className="status">Loading trend…</p>}
+      {status === 'error' && <p className="status error">Could not load the trend. {error}</p>}
+      {status === 'ready' && <TrendChart points={data.points} windowDays={data.windowDays} />}
+    </div>
+  )
+}
+
+// Dates arrive as YYYY-MM-DD; reading them as local dates keeps each label on its own day.
+function dayLabel(day) {
+  return new Date(`${day}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}
+
+function TrendChart({ points, windowDays }) {
+  if (!points.some((p) => p.rate !== null)) {
+    return <p className="status">No messages went out in these 14 days yet.</p>
+  }
+
+  const width = 640
+  const height = 220
+  const left = 44
+  const right = 16
+  const top = 16
+  const bottom = 36
+  const plotW = width - left - right
+  const plotH = height - top - bottom
+  const maxRate = Math.max(...points.map((p) => p.rate ?? 0))
+  const yMax = Math.max(10, Math.ceil(maxRate / 10) * 10)
+  const last = points.length - 1
+  const x = (i) => left + (i * plotW) / last
+  const y = (rate) => top + plotH - (rate / yMax) * plotH
+
+  // One line, broken where a day has no messages.
+  let path = ''
+  let pen = 'M'
+  points.forEach((p, i) => {
+    if (p.rate === null) {
+      pen = 'M'
+      return
+    }
+    path += `${pen}${x(i)},${y(p.rate)} `
+    pen = 'L'
+  })
+
+  return (
+    <>
+      <p className="muted">Each point is the reply rate over the {windowDays} days ending on that day.</p>
+      <svg className="trend-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Reply rate for the last 14 days">
+        {[0, yMax / 2, yMax].map((tick) => (
+          <g key={tick}>
+            <line x1={left} x2={width - right} y1={y(tick)} y2={y(tick)} className="grid-line" />
+            <text x={left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle">
+              {tick}%
+            </text>
+          </g>
+        ))}
+        <path d={path} className="trend-line" />
+        {points.map((p, i) =>
+          p.rate === null ? null : (
+            <circle key={p.day} cx={x(i)} cy={y(p.rate)} r={4} className="trend-dot">
+              <title>{`${dayLabel(p.day)}: ${p.rate}% (${p.replied} of ${p.sent} messages)`}</title>
+            </circle>
+          ),
+        )}
+        {points.map((p, i) =>
+          i === last || (i % 3 === 0 && i < last - 1) ? (
+            <text key={p.day} x={x(i)} y={height - 12} textAnchor="middle">
+              {dayLabel(p.day)}
+            </text>
+          ) : null,
+        )}
+      </svg>
+
+      <details>
+        <summary className="muted">Show as table</summary>
+        <div className="table-wrap">
+          <table className="funnel-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Replied</th>
+                <th>Sent</th>
+                <th>Reply rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {points.map((p) => (
+                <tr key={p.day}>
+                  <td>{dayLabel(p.day)}</td>
+                  <td>{p.replied}</td>
+                  <td>{p.sent}</td>
+                  <td>{p.rate === null ? 'No messages' : `${p.rate}%`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
   )
 }
 
