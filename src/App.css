@@ -352,3 +352,8 @@ h2 {
 .trend-dot {
   fill: #0f766e;
 }
+
+.trend-chart .trend-count {
+  fill: #4b5563;
+  font-size: 11px;
+}

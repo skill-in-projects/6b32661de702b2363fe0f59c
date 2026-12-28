@@ -50,7 +50,10 @@ export default function Funnel() {
                     <td>{campaign.delivered}</td>
                     <td>{campaign.replied}</td>
                     <td>{campaign.meeting}</td>
-                    <td>{replyRate(campaign)}</td>
+                    <td>
+                      {replyRate(campaign)}
+                      {campaign.bounced > 0 && <div className="muted">{campaign.bounced} bounced</div>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -119,7 +122,10 @@ function TrendChart({ points, windowDays }) {
 
   return (
     <>
-      <p className="muted">Each point is the reply rate over the {windowDays} days ending on that day.</p>
+      <p className="muted">
+        Each point is the reply rate over the {windowDays} days ending on that day. The number above it is how many
+        delivered messages it is based on.
+      </p>
       <svg className="trend-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Reply rate for the last 14 days">
         {[0, yMax / 2, yMax].map((tick) => (
           <g key={tick}>
@@ -133,8 +139,15 @@ function TrendChart({ points, windowDays }) {
         {points.map((p, i) =>
           p.rate === null ? null : (
             <circle key={p.day} cx={x(i)} cy={y(p.rate)} r={4} className="trend-dot">
-              <title>{`${dayLabel(p.day)}: ${p.rate}% (${p.replied} of ${p.sent} messages)`}</title>
+              <title>{`${dayLabel(p.day)}: ${p.rate}% (${p.replied} of ${p.delivered} delivered messages)`}</title>
             </circle>
+          ),
+        )}
+        {points.map((p, i) =>
+          p.rate === null ? null : (
+            <text key={`count-${p.day}`} x={x(i)} y={y(p.rate) - 10} textAnchor="middle" className="trend-count">
+              {p.delivered}
+            </text>
           ),
         )}
         {points.map((p, i) =>
@@ -154,7 +167,7 @@ function TrendChart({ points, windowDays }) {
               <tr>
                 <th>Day</th>
                 <th>Replied</th>
-                <th>Sent</th>
+                <th>Delivered</th>
                 <th>Reply rate</th>
               </tr>
             </thead>
@@ -163,7 +176,7 @@ function TrendChart({ points, windowDays }) {
                 <tr key={p.day}>
                   <td>{dayLabel(p.day)}</td>
                   <td>{p.replied}</td>
-                  <td>{p.sent}</td>
+                  <td>{p.delivered}</td>
                   <td>{p.rate === null ? 'No messages' : `${p.rate}%`}</td>
                 </tr>
               ))}
@@ -217,10 +230,10 @@ function RepliesTable() {
   )
 }
 
-// Provisional: replies divided by every lead put into the sequence. The denominator is still to be decided.
+// Replies divided by delivered leads: a bounce says something about the list, not the message.
 function replyRate(campaign) {
-  if (campaign.sequenced === 0) return 'No leads yet'
-  return `${Math.round((campaign.replied / campaign.sequenced) * 100)}%`
+  if (campaign.delivered === 0) return 'No delivered leads yet'
+  return `${Math.round((campaign.replied / campaign.delivered) * 100)}%`
 }
 
 function QueryPanel() {

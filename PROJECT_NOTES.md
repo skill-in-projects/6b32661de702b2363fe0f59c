@@ -27,16 +27,18 @@ campaigns, leads and messages are added once when the campaign table is empty.
 - Touch results are one of: sent, replied, meeting, bounced.
 - Funnel stages per campaign (counted per lead): sequenced (any message), delivered (not bounced), replied, meeting.
   The query is written as named steps (CTEs) in the backend and shown on the Funnel screen under "Show query".
-- Reply rate: provisionally replies divided by sequenced leads. Still to be decided by the user (or delivered leads).
+- Reply rate: replies divided by delivered leads (not bounced). The bounce count is shown next to it.
 - Each message has a template (blank = campaign name). "What earned the reply" credits each lead's first reply to
-  one touch: provisionally the last touch sent before the reply (or the reply touch if none). Still to be decided
-  by the user (first or last touch).
+  the last touch sent before that reply. A touch sent after the reply is never credited. If the reply was the
+  lead's first message, that message itself is credited, so every reply is counted once.
+- Reply trend: each point covers the last 7 days ending on that day, over delivered messages; the number above
+  each point is how many messages it is based on.
 
 ## Later
 Skill steps (CTEs, ROW_NUMBER, LAG, window frames) come one at a time, each designed with the Mentor first.
 
 ## Step 3 (LAG)
 - Lead timelines show the days since the previous touch; a silence box lists the silence before each reply.
-- Gone cold: open lead, no reply or meeting, last message 14 or more days ago (provisional, still to be decided by
-  the user). Gone-cold leads leave the follow-up list and show "Gone cold" on the Leads page.
+- Gone cold: open lead, no reply or meeting, last message 21 or more days ago. Gone-cold leads leave the follow-up
+  list and show "Gone cold" on the Leads page. Leads that replied are never cold.
 - The practice data adds "daysAgo" when logging a message, so older practice messages can be dated.

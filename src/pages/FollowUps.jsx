@@ -46,7 +46,7 @@ export default function FollowUps() {
     <section>
       <h1>Follow-ups</h1>
       <p className="muted">
-        Leads with no reply yet whose last message went out 3 or more days ago. After 14 days without an answer a lead
+        Leads with no reply yet whose last message went out 3 or more days ago. After 21 days without an answer a lead
         is gone cold and leaves this list.
       </p>
 
