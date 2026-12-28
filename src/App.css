@@ -313,3 +313,17 @@ h2 {
   font-size: 0.85rem;
   white-space: pre;
 }
+
+.silence-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.silence-box p {
+  color: #4b5563;
+}

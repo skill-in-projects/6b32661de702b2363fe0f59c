@@ -56,8 +56,8 @@ export default function Leads() {
                   {[lead.company, lead.email].filter(Boolean).join(' · ') || 'No company or email'}
                 </p>
               </div>
-              <span className={lead.status === 'closed' ? 'tag muted-tag' : 'tag'}>
-                {lead.status === 'closed' ? 'Closed' : 'Open'}
+              <span className={lead.status === 'closed' || lead.goneCold ? 'tag muted-tag' : 'tag'}>
+                {leadStatusLabel(lead)}
               </span>
             </div>
 
@@ -66,6 +66,7 @@ export default function Leads() {
               <div className="touch-row" key={touch.id}>
                 <span>
                   Step {touch.step} · {touch.campaign} · {channelName(touch.channel)} · {formatDate(touch.sentAt)}
+                  {touch.daysSincePrevious !== null && ` · ${touch.daysSincePrevious} days after the one before`}
                 </span>
                 <select
                   aria-label={`Result of step ${touch.step}`}
@@ -85,9 +86,35 @@ export default function Leads() {
                 </select>
               </div>
             ))}
+            <SilenceBox touches={lead.touches} />
           </article>
         ))}
     </section>
+  )
+}
+
+function leadStatusLabel(lead) {
+  if (lead.status === 'closed') return 'Closed'
+  if (lead.goneCold) return 'Gone cold'
+  return 'Open'
+}
+
+// Lists the days of silence that came before each reply in this lead's history.
+function SilenceBox({ touches }) {
+  const replies = touches.filter((t) => t.outcome === 'replied' || t.outcome === 'meeting')
+  if (replies.length === 0) return null
+
+  return (
+    <div className="silence-box">
+      <strong>Silence before each reply</strong>
+      {replies.map((t) => (
+        <p key={t.id}>
+          {t.daysSincePrevious === null
+            ? `Step ${t.step} (${t.campaign}): replied to the first message.`
+            : `Step ${t.step} (${t.campaign}): ${t.daysSincePrevious} days of silence before the reply.`}
+        </p>
+      ))}
+    </div>
   )
 }
 

@@ -34,3 +34,9 @@ campaigns, leads and messages are added once when the campaign table is empty.
 
 ## Later
 Skill steps (CTEs, ROW_NUMBER, LAG, window frames) come one at a time, each designed with the Mentor first.
+
+## Step 3 (LAG)
+- Lead timelines show the days since the previous touch; a silence box lists the silence before each reply.
+- Gone cold: open lead, no reply or meeting, last message 14 or more days ago (provisional, still to be decided by
+  the user). Gone-cold leads leave the follow-up list and show "Gone cold" on the Leads page.
+- The practice data adds "daysAgo" when logging a message, so older practice messages can be dated.

@@ -45,7 +45,10 @@ export default function FollowUps() {
   return (
     <section>
       <h1>Follow-ups</h1>
-      <p className="muted">Leads with no reply yet whose last message went out 3 or more days ago.</p>
+      <p className="muted">
+        Leads with no reply yet whose last message went out 3 or more days ago. After 14 days without an answer a lead
+        is gone cold and leaves this list.
+      </p>
 
       {notice.text && <p className={notice.ok ? 'status' : 'status error'}>{notice.text}</p>}
       {status === 'loading' && <p className="status">Loading follow-ups…</p>}
