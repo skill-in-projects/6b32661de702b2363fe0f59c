@@ -60,7 +60,51 @@ export default function Funnel() {
       </div>
 
       {showQuery && <QueryPanel />}
+
+      <RepliesTable />
     </section>
+  )
+}
+
+function RepliesTable() {
+  const { status, data: rows, error } = useLoad('/replies/by-template')
+  const total = rows ? rows.reduce((sum, row) => sum + row.replies, 0) : 0
+
+  return (
+    <div className="card">
+      <h2>What earned the reply</h2>
+      <p className="muted">Each reply is credited to one message: the last one sent before the reply.</p>
+      {status === 'loading' && <p className="status">Loading replies…</p>}
+      {status === 'error' && <p className="status error">Could not load replies. {error}</p>}
+      {status === 'ready' && (
+        <div className="table-wrap">
+          <table className="funnel-table">
+            <thead>
+              <tr>
+                <th>Message template</th>
+                <th>Replies credited</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.template}>
+                  <td>{row.template}</td>
+                  <td>{row.replies}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>
+                  <strong>Total</strong>
+                </td>
+                <td>
+                  <strong>{total}</strong>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   )
 }
 

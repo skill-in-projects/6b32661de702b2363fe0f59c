@@ -131,10 +131,18 @@ function LogTouchForm({ leads, campaigns, onLog }) {
   const [leadId, setLeadId] = useState('')
   const [campaignId, setCampaignId] = useState('')
   const [channel, setChannel] = useState('email')
+  const [template, setTemplate] = useState('')
 
   async function handleSubmit(event) {
     event.preventDefault()
-    await onLog({ leadId: Number(leadId), campaignId: Number(campaignId), channel, outcome: 'sent' })
+    const saved = await onLog({
+      leadId: Number(leadId),
+      campaignId: Number(campaignId),
+      channel,
+      template,
+      outcome: 'sent',
+    })
+    if (saved) setTemplate('')
   }
 
   return (
@@ -161,6 +169,14 @@ function LogTouchForm({ leads, campaigns, onLog }) {
             </option>
           ))}
         </select>
+      </label>
+      <label className="field">
+        <span>Message template</span>
+        <input
+          value={template}
+          onChange={(e) => setTemplate(e.target.value)}
+          placeholder="Blank uses the campaign name"
+        />
       </label>
       <label className="field">
         <span>Channel</span>

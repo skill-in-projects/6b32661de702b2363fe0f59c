@@ -28,6 +28,9 @@ campaigns, leads and messages are added once when the campaign table is empty.
 - Funnel stages per campaign (counted per lead): sequenced (any message), delivered (not bounced), replied, meeting.
   The query is written as named steps (CTEs) in the backend and shown on the Funnel screen under "Show query".
 - Reply rate: provisionally replies divided by sequenced leads. Still to be decided by the user (or delivered leads).
+- Each message has a template (blank = campaign name). "What earned the reply" credits each lead's first reply to
+  one touch: provisionally the last touch sent before the reply (or the reply touch if none). Still to be decided
+  by the user (first or last touch).
 
 ## Later
 Skill steps (CTEs, ROW_NUMBER, LAG, window frames) come one at a time, each designed with the Mentor first.
